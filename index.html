@@ -9,10 +9,18 @@
 <body>
   <header></header>
 
-  <!-- 상품 목록 -->
+  <!-- 첫 화면: 히어로 + 상품 목록 -->
   <main id="list-page" hidden>
-    <h1>상품</h1>
-    <ul id="products" class="products"></ul>
+    <section class="hero">
+      <h1>오늘 밤, 더 포근하게.</h1>
+      <p>침구부터 작은 수납까지, 집을 채우는 굿즈.</p>
+      <a class="button" href="#shop">상품 보기</a>
+      <img src="https://static.coupangcdn.com/image/product/image/vendoritem/2018/10/30/3584937276/9f8fbeff-289f-4413-9527-d0200317a004.jpg" alt="포근한 회색 침구가 놓인 침실">
+    </section>
+    <section id="shop" class="shop">
+      <h2>상품. <span>마음에 드는 굿즈를 골라보세요.</span></h2>
+      <ul id="products" class="products"></ul>
+    </section>
   </main>
 
   <!-- 결제 화면 (주소가 index.html?buy=상품번호 일 때) -->
@@ -25,8 +33,10 @@
         <span id="pay-price" class="price"></span>
       </div>
     </div>
-    <div id="payment-method"></div>
-    <div id="agreement"></div>
+    <div class="pay-box">
+      <div id="payment-method"></div>
+      <div id="agreement"></div>
+    </div>
     <p id="message" class="message" role="alert"></p>
     <button id="pay-button" class="button" disabled>결제하기</button>
     <p class="notice">테스트 결제라서 실제로 돈이 나가지 않아요.</p>
