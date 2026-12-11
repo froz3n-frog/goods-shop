@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>굿즈샵</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header></header>
+
+  <!-- 상품 목록 -->
+  <main id="list-page" hidden>
+    <h1>상품</h1>
+    <ul id="products" class="products"></ul>
+  </main>
+
+  <!-- 결제 화면 (주소가 index.html?buy=상품번호 일 때) -->
+  <main id="pay-page" class="narrow" hidden>
+    <h1>결제하기</h1>
+    <div class="pay-item">
+      <img id="pay-image" alt="">
+      <div>
+        <strong id="pay-name"></strong>
+        <span id="pay-price" class="price"></span>
+      </div>
+    </div>
+    <div id="payment-method"></div>
+    <div id="agreement"></div>
+    <p id="message" class="message" role="alert"></p>
+    <button id="pay-button" class="button" disabled>결제하기</button>
+    <p class="notice">테스트 결제라서 실제로 돈이 나가지 않아요.</p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://js.tosspayments.com/v2/standard"></script>
+  <script src="app.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const productId = Number(params.get("buy"));
+    const message = document.getElementById("message");
+    const payButton = document.getElementById("pay-button");
+
+    async function showList() {
+      document.getElementById("list-page").hidden = false;
+      const box = document.getElementById("products");
+      const { data, error } = await db.from("products").select().order("id");
+      if (error) {
+        box.append(make("li", "notice", "상품을 불러오지 못했어요. 새로고침해 주세요."));
+        return;
+      }
+      for (const product of data) {
+        const card = make("li", "product");
+        const img = make("img");
+        img.src = product.image_url;
+        img.alt = "";
+        const link = make("a", "button", "구매하기");
+        link.href = "index.html?buy=" + product.id;
+        link.setAttribute("aria-label", product.name + " 구매하기");
+        card.append(img, make("strong", "", product.name), make("span", "price", won(product.price)), link);
+        box.append(card);
+      }
+    }
+
+    async function showPay() {
+      const user = await getUser();
+      if (!user) {
+        location.replace("login.html?buy=" + productId);
+        return;
+      }
+      const { data: product } = await db.from("products").select().eq("id", productId).maybeSingle();
+      if (!product) {
+        location.replace("index.html");
+        return;
+      }
+
+      document.getElementById("pay-page").hidden = false;
+      document.getElementById("pay-image").src = product.image_url;
+      document.getElementById("pay-name").textContent = product.name;
+      document.getElementById("pay-price").textContent = won(product.price);
+      message.textContent = params.get("code") ? "결제를 완료하지 못했어요. 다시 시도해 주세요." : "";
+
+      // 토스 결제 화면 불러오기
+      let widgets;
+      try {
+        widgets = TossPayments(TOSS_CLIENT_KEY).widgets({ customerKey: TossPayments.ANONYMOUS });
+        await widgets.setAmount({ currency: "KRW", value: product.price });
+        await Promise.all([
+          widgets.renderPaymentMethods({ selector: "#payment-method" }),
+          widgets.renderAgreement({ selector: "#agreement" }),
+        ]);
+        payButton.disabled = false;
+      } catch {
+        message.textContent = "결제 화면을 불러오지 못했어요. 새로고침해 주세요.";
+      }
+
+      payButton.onclick = async () => {
+        payButton.disabled = true;
+        message.textContent = "";
+        try {
+          // 1) 주문 만들기 (금액은 DB가 정함)  2) 토스 결제창 열기
+          const { data: order, error } = await db.from("orders")
+            .insert({ product_id: product.id }).select("id").single();
+          if (error) throw error;
+          await widgets.requestPayment({
+            orderId: order.id,
+            orderName: product.name,
+            customerEmail: user.email,
+            successUrl: new URL("orders.html", location.href).href,
+            failUrl: new URL("index.html?buy=" + product.id, location.href).href,
+          });
+        } catch (error) {
+          message.textContent = error.code === "USER_CANCEL"
+            ? "결제를 취소했어요."
+            : "결제하지 못했어요. " + (error.message ?? "");
+        }
+        payButton.disabled = false;
+      };
+    }
+
+    drawMenu();
+    productId ? showPay() : showList();
+  </script>
+</body>
+</html>

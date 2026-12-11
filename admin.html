@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>관리자 | 굿즈샵</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header></header>
+
+  <main class="narrow">
+    <h1>모든 결제 내역</h1>
+    <p id="message" class="message" role="status"></p>
+    <ul id="orders" class="orders"></ul>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+  <script>
+    async function start() {
+      const message = document.getElementById("message");
+      if (!(await getUser())) {
+        location.replace("login.html");
+        return;
+      }
+      if (!(await isAdmin())) {
+        message.textContent = "관리자만 볼 수 있는 화면이에요.";
+        return;
+      }
+      const { data, error } = await db.from("orders").select()
+        .eq("status", "paid").order("paid_at", { ascending: false });
+      if (error) message.textContent = "결제 내역을 불러오지 못했어요. 새로고침해 주세요.";
+      else drawOrders(document.getElementById("orders"), data, true);
+    }
+
+    drawMenu();
+    start();
+  </script>
+</body>
+</html>

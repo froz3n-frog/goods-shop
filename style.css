@@ -1,0 +1,150 @@
+/* 폰 화면을 기본으로 만들고, 넓은 화면은 맨 아래에서 조정 */
+:root {
+  --bg: #f5f7f5;
+  --card: #ffffff;
+  --text: #1c2420;
+  --sub: #5c6862;
+  --line: #dde3df;
+  --main: #1f6b4f;
+  --error: #b3261e;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 위쪽 메뉴 */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 8px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+nav { display: flex; }
+header a, header button {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+header .logo { color: var(--main); font-size: 20px; font-weight: 800; }
+
+main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+main.narrow { max-width: 560px; }
+h1 { margin: 0 0 16px; font-size: 24px; }
+ul { margin: 0; padding: 0; list-style: none; }
+.price { font-weight: 700; white-space: nowrap; }
+.notice { color: var(--sub); text-align: center; }
+.message { margin: 12px 0; color: var(--error); }
+.message:empty { display: none; }
+.message.success { color: var(--main); font-weight: 700; }
+
+/* 버튼 */
+.button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--main);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover { filter: brightness(0.9); }
+.button:disabled { opacity: 0.5; cursor: default; }
+.button.plain { margin-top: 8px; background: none; color: var(--main); }
+:focus-visible { outline: 3px solid var(--main); outline-offset: 2px; }
+
+/* 상품 목록: 폰 2칸 */
+.products { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.product {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--card);
+}
+.product img {
+  width: 100%;
+  aspect-ratio: 1;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.product strong { font-weight: 500; line-height: 1.4; }
+.product .price { margin-top: auto; font-size: 18px; }
+.product .button { margin-top: 8px; }
+
+/* 결제 화면 */
+.pay-item { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 12px; background: var(--card); }
+.pay-item img { width: 80px; height: 80px; border-radius: 8px; object-fit: cover; }
+.pay-item strong, .pay-item span { display: block; }
+#payment-method, #pay-button { margin-top: 12px; }
+
+/* 로그인, 회원가입 */
+label { display: block; margin: 16px 0 4px; font-weight: 600; }
+input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid #89958e;
+  border-radius: 8px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+form .button { margin-top: 20px; }
+
+/* 결제 내역 */
+.orders { display: grid; gap: 12px; }
+.order {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--card);
+}
+.order-info strong, .order-info span { display: block; }
+.order-info span { color: var(--sub); }
+
+/* 태블릿 3칸 */
+@media (min-width: 640px) {
+  header { padding: 0 16px; }
+  header a, header button { padding: 0 12px; }
+  main { padding-top: 32px; }
+  .products { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+}
+
+/* PC 4칸 */
+@media (min-width: 1000px) {
+  .products { grid-template-columns: repeat(4, 1fr); }
+}

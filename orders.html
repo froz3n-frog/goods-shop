@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>결제 내역 | 굿즈샵</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header></header>
+
+  <main class="narrow">
+    <h1>내 결제 내역</h1>
+    <p id="message" class="message" role="status"></p>
+    <ul id="orders" class="orders"></ul>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+  <script>
+    const message = document.getElementById("message");
+
+    // 토스 결제를 마치고 돌아온 경우: 서버에 결제 승인 요청
+    async function confirmPayment() {
+      const params = new URLSearchParams(location.search);
+      if (!params.get("paymentKey")) return;
+
+      message.textContent = "결제를 확인하고 있어요. 잠시만 기다려 주세요.";
+      const { error } = await db.functions.invoke("confirm-payment", {
+        body: {
+          paymentKey: params.get("paymentKey"),
+          orderId: params.get("orderId"),
+          amount: params.get("amount"),
+        },
+      });
+      if (error) {
+        const body = await error.context?.json?.().catch(() => null);
+        message.textContent = "결제하지 못했어요. " + (body?.error ?? "새로고침해 주세요.");
+      } else {
+        message.className = "message success";
+        message.textContent = "결제가 완료됐어요. 고맙습니다!";
+        history.replaceState(null, "", "orders.html");
+      }
+    }
+
+    async function start() {
+      const user = await getUser();
+      if (!user) {
+        location.replace("login.html");
+        return;
+      }
+      await confirmPayment();
+      const { data, error } = await db.from("orders").select()
+        .eq("user_id", user.id).eq("status", "paid")
+        .order("paid_at", { ascending: false });
+      if (error) message.textContent = "결제 내역을 불러오지 못했어요. 새로고침해 주세요.";
+      else drawOrders(document.getElementById("orders"), data, false);
+    }
+
+    drawMenu();
+    start();
+  </script>
+</body>
+</html>

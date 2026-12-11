@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>로그인 | 굿즈샵</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header></header>
+
+  <main class="narrow">
+    <h1 id="title">로그인</h1>
+    <form id="form">
+      <label for="email">이메일</label>
+      <input id="email" type="email" autocomplete="email" required>
+      <label for="password">비밀번호 (6자 이상)</label>
+      <input id="password" type="password" minlength="6" autocomplete="current-password" required>
+      <p id="message" class="message" role="alert"></p>
+      <button id="submit" class="button">로그인</button>
+    </form>
+    <button id="switch" class="button plain">처음이신가요? 회원가입</button>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let isSignup = false;
+
+    const errorText = {
+      invalid_credentials: "이메일 또는 비밀번호가 맞지 않아요.",
+      user_already_exists: "이미 가입된 이메일이에요.",
+      weak_password: "비밀번호를 6자 이상으로 정해 주세요.",
+      email_address_invalid: "사용할 수 없는 이메일이에요.",
+    };
+
+    // 로그인 <-> 회원가입 전환
+    $("switch").onclick = () => {
+      isSignup = !isSignup;
+      const name = isSignup ? "회원가입" : "로그인";
+      $("title").textContent = name;
+      $("submit").textContent = name;
+      $("switch").textContent = isSignup ? "이미 회원이신가요? 로그인" : "처음이신가요? 회원가입";
+      $("password").autocomplete = isSignup ? "new-password" : "current-password";
+      $("message").textContent = "";
+    };
+
+    $("form").onsubmit = async (event) => {
+      event.preventDefault();
+      $("submit").disabled = true;
+      $("message").textContent = "";
+
+      const account = { email: $("email").value, password: $("password").value };
+      const { error } = isSignup
+        ? await db.auth.signUp(account)
+        : await db.auth.signInWithPassword(account);
+
+      if (error) {
+        $("message").textContent = errorText[error.code] ?? "잠시 후 다시 시도해 주세요.";
+        $("submit").disabled = false;
+        return;
+      }
+
+      // 사려던 상품이 있으면 결제 화면으로, 관리자는 관리자 화면으로
+      const productId = Number(new URLSearchParams(location.search).get("buy"));
+      if (productId) location.replace("index.html?buy=" + productId);
+      else location.replace((await isAdmin()) ? "admin.html" : "index.html");
+    };
+
+    drawMenu();
+  </script>
+</body>
+</html>
